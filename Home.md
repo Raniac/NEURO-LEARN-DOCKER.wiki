@@ -104,6 +104,11 @@ $ docker push raniac/neuro-learn-docker:dev
 - Run container
 ```bash
 $ docker run -it --rm --network host raniac/neuro-learn-docker:dev
+# Or if you need to check the logs
+$ docker run -it --rm --network host raniac/neuro-learn-docker:dev /bin/bash
+$ nohup sh start.sh >> celery.log &
+$ cat celery.log # Check the celery logs
+$ cat app/uwsgi.log # Check the uwsgi logs
 ```
 
 ### Update Docker Images Using Commit and Dockerfile
