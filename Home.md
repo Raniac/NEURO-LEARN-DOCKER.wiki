@@ -59,7 +59,7 @@ $ cp /home/bennyray/Projects/neuro-learn/web/nginx.conf . # configure nginx
 $ service nginx start # start nginx
 $ service rabbitmq-server start # start rabbitmq
 $ cd /home/bennyray/Projects/neuro-learn/web/neurolearn_dev/
-$ uwsgi -d --ini uwsgi.ini # start uwsgi
+$ uwsgi -d uwsgi.log uwsgi.ini // start uwsgi
 $ export C_FORCE_ROOT='True' # enable celery to run with root
 $ python3.6 manage.py celeryd -l info # start celery
 ```
@@ -80,7 +80,7 @@ $ docker push raniac/neuro-learn-docker:base
 service nginx start;
 service rabbitmq-server start;
 cd /neuro-learn/app/;
-uwsgi -d --ini uwsgi.ini;
+uwsgi -d uwsgi.log uwsgi.ini;
 export C_FORCE_ROOT='True';
 python3.6 manage.py celeryd -l info;
 ```
@@ -128,4 +128,41 @@ $ docker push raniac/neuro-learn-docker:base
 # Update project files and build the image with Dockerfile
 $ docker build -t raniac/neuro-learn-docker:dev .
 $ docker push raniac/neuro-learn-docker:dev
+```
+
+### Deploy Online Database
+
+- Create Database
+```bash
+mysql> create database neurolearn;
+```
+- Create User and Grant Privileges
+```bash
+mysql> create user 'neurolearn'@'%' identified by 'nl4444_';
+/*host="localhost"为本地登录用户，host="ip"为ip地址登录，host="%"，为外网ip登录*/
+mysql> grant all privileges on `neurolearn`.* to 'neurolearn'@'%' IDENTIFIED BY 'nl4444_';
+mysql> flush privileges;
+```
+- Open Remote Port for Database
+```bash
+$ sudo ufw allow 3306
+```
+- Set Django DB Connection
+```python
+# Django: app/neurolearn/settings.py
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'neurolearn',
+        'USER': 'neurolearn',
+        'PASSWORD': 'nl4444_',
+        'HOST': '120.79.49.129',
+        'PORT': '3306',
+    }
+}
+```
+- Sync Database
+```bash
+$ python manage.py makemigrations
+$ python manage.py migrate
 ```
