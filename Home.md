@@ -148,6 +148,9 @@ mysql> flush privileges;
 $ sudo ufw allow 3306
 ```
 - Set Django DB Connection
+```
+$ docker run -it --rm raniac/neuro-learn-docker:dev /bin/bash
+```
 ```python
 # Django: app/neurolearn/settings.py
 DATABASES = {
@@ -163,6 +166,10 @@ DATABASES = {
 ```
 - Sync Database
 ```bash
-$ python manage.py makemigrations
-$ python manage.py migrate
+$ python3.6 manage.py makemigrations
+$ python3.6 manage.py migrate
+$ docker ps
+CONTAINER ID        IMAGE                            COMMAND             CREATED             STATUS              PORTS                    NAMES
+35d5ffeab1b1        raniac/neuro-learn-docker:dev   "/bin/bash"         3 hours ago         Up 3 hours                                   brave_lumiere
+$ docker commit 35d5ffeab1b1 raniac/neuro-learn-docker:dev
 ```
